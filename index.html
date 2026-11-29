@@ -33,7 +33,7 @@
       gap: 10px;
     }
 
-    /* SELEÇÃO DE USUÁRIO ATIVO (ABAIXO DO TÍTULO) */
+    /* SELEÇÃO DE USUÁRIO ATIVO */
     .user-control-banner {
       background: #ffffff;
       padding: 12px 20px;
@@ -44,6 +44,7 @@
       align-items: center;
       gap: 12px;
       border-left: 5px solid #1a365d;
+      flex-wrap: wrap;
     }
 
     .user-control-banner label {
@@ -81,7 +82,7 @@
     /* PAINEL ESPECIAL DE SLA E GARGALOS */
     .sla-dashboard {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 15px;
       margin-bottom: 20px;
     }
@@ -103,10 +104,11 @@
     .card-green { border-left-color: #38a169; }
     .card-blue { border-left-color: #3182ce; }
     .card-purple { border-left-color: #805ad5; }
+    .card-indigo { border-left-color: #5a67d8; background-color: #ebf4ff; }
+    .card-amber { border-left-color: #d69e2e; background-color: #fffff0; }
     .card-alert { border-left-color: #c53030; background-color: #fff5f5; }
     .card-timer { border-left-color: #dd6b20; background-color: #fffaf0; }
 
-    /* ESTILO PARA CARD INTERATIVO */
     .card-clickable {
       cursor: pointer;
       position: relative;
@@ -114,7 +116,7 @@
 
     .card-clickable:hover {
       transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(56, 161, 105, 0.2);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     }
 
     .card-title {
@@ -136,6 +138,38 @@
     .card-subtitle {
       font-size: 12px;
       color: #718096;
+    }
+
+    /* TAGS DE DESTAQUE DU vs ANÁLISES */
+    .bottleneck-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .badge-du {
+      display: inline-block;
+      background-color: #e9d8fd;
+      color: #553c9a;
+      border: 1px solid #b794f4;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-analise {
+      display: inline-block;
+      background-color: #feebc8;
+      color: #9c4221;
+      border: 1px solid #f6ad55;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
     }
 
     /* PAINEL DE INSUMOS PENDENTES NO DASHBOARD */
@@ -264,55 +298,16 @@
       color: #1a202c;
     }
 
-    .tab-btn.tab-dashboard {
-      background: #bee3f8;
-      color: #2b6cb0;
-    }
-
-    .tab-btn.tab-dashboard.active {
-      background: #3182ce;
-      color: #ffffff;
-    }
-
-    .tab-btn.tab-cadastro {
-      background: #c6f6d5;
-      color: #22543d;
-    }
-
-    .tab-btn.tab-cadastro.active {
-      background: #38a169;
-      color: #ffffff;
-    }
-
-    .tab-btn.tab-all-pending {
-      background: #feebc8;
-      color: #c05621;
-    }
-
-    .tab-btn.tab-all-pending.active {
-      background: #dd6b20;
-      color: #ffffff;
-    }
-
-    .tab-btn.tab-demandas {
-      background: #e9d8fd;
-      color: #6b46c1;
-    }
-
-    .tab-btn.tab-demandas.active {
-      background: #805ad5;
-      color: #ffffff;
-    }
-
-    .tab-btn.tab-mp-nok {
-      background: #fed7d7;
-      color: #9b2c2c;
-    }
-
-    .tab-btn.tab-mp-nok.active {
-      background: #e53e3e;
-      color: #ffffff;
-    }
+    .tab-btn.tab-dashboard { background: #bee3f8; color: #2b6cb0; }
+    .tab-btn.tab-dashboard.active { background: #3182ce; color: #ffffff; }
+    .tab-btn.tab-cadastro { background: #c6f6d5; color: #22543d; }
+    .tab-btn.tab-cadastro.active { background: #38a169; color: #ffffff; }
+    .tab-btn.tab-all-pending { background: #feebc8; color: #c05621; }
+    .tab-btn.tab-all-pending.active { background: #dd6b20; color: #ffffff; }
+    .tab-btn.tab-demandas { background: #e9d8fd; color: #6b46c1; }
+    .tab-btn.tab-demandas.active { background: #805ad5; color: #ffffff; }
+    .tab-btn.tab-mp-nok { background: #fed7d7; color: #9b2c2c; }
+    .tab-btn.tab-mp-nok.active { background: #e53e3e; color: #ffffff; }
 
     /* CARDS DE FORMULÁRIO E TABELA */
     .form-card, .table-card {
@@ -431,6 +426,7 @@
       padding: 12px;
       border-bottom: 1px solid #edf2f7;
       font-size: 13px;
+      vertical-align: top;
     }
 
     th {
@@ -446,10 +442,12 @@
       cursor: pointer;
       font-size: 12px;
       margin-right: 4px;
+      margin-bottom: 4px;
       color: white;
     }
 
     .btn-edit { background-color: #3182ce; }
+    .btn-history { background-color: #6b46c1; }
     .btn-done { background-color: #38a169; }
     .btn-reopen { background-color: #dd6b20; }
     .btn-delete { background-color: #e53e3e; }
@@ -499,6 +497,11 @@
       margin: 2px;
     }
 
+    .item-chip.du-highlight {
+      border: 1.5px solid #6b46c1;
+      font-weight: 800;
+    }
+
     .time-tracker {
       display: inline-block;
       background-color: #edf2f7;
@@ -525,7 +528,7 @@
       background: #fff;
       padding: 25px;
       border-radius: 8px;
-      max-width: 600px;
+      max-width: 650px;
       width: 90%;
       max-height: 90vh;
       overflow-y: auto;
@@ -533,7 +536,59 @@
     }
 
     .modal-large {
-      max-width: 1100px;
+      max-width: 1150px;
+    }
+
+    /* TIMELINE DO HISTÓRICO */
+    .history-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .history-entry {
+      background: #f7fafc;
+      border-left: 4px solid #6b46c1;
+      padding: 12px 15px;
+      border-radius: 6px;
+      border-top: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .history-user {
+      font-weight: bold;
+      color: #1a365d;
+    }
+
+    .history-time {
+      color: #718096;
+      font-weight: 600;
+    }
+
+    .history-changes {
+      list-style: none;
+      padding-left: 0;
+      font-size: 13px;
+      color: #2d3748;
+    }
+
+    .history-changes li {
+      padding: 3px 0;
+      border-bottom: 1px dashed #edf2f7;
+    }
+
+    .history-changes li:last-child {
+      border-bottom: none;
     }
   </style>
 
@@ -587,6 +642,21 @@
       ]
     };
 
+    // IDENTIFICAR PENDÊNCIA DE DU vs PENDÊNCIA DE ANÁLISES
+    window.getPendencyClassification = function(item) {
+      if (item.status === 'concluido' || !item.checklist) {
+        return { hasDU: false, hasAnalise: false };
+      }
+
+      const entries = Object.entries(item.checklist);
+      const isPendingVal = (val) => val === 'PENDÊNCIA' || val === 'PENDENTE' || val === 'NOK' || val === 'EM ANDAMENTO';
+
+      const hasDU = entries.some(([k, v]) => k === 'DU' && isPendingVal(v));
+      const hasAnalise = entries.some(([k, v]) => k !== 'DU' && isPendingVal(v));
+
+      return { hasDU, hasAnalise };
+    };
+
     // ESCUTA EM TEMPO REAL
     onSnapshot(routinesCollection, (snapshot) => {
       window.routines = snapshot.docs.map(doc => ({
@@ -628,7 +698,7 @@
       return `há ${diffDays}d`;
     };
 
-    // ADICIONAR NOVA ROTINA / DEMANDA
+    // ADICIONAR NOVA ROTINA / DEMANDA COM HISTÓRICO INICIAL
     window.addRoutine = async function(e) {
       e.preventDefault();
       
@@ -660,6 +730,22 @@
       const now = Date.now();
       const formattedNow = window.formatDateTime(now);
 
+      const initialChanges = [
+        `Registro criado na categoria "${targetTab}"`,
+        `Responsável inicial: ${taskArea}`
+      ];
+      if (taskObs && taskObs.trim() !== '') {
+        initialChanges.push(`Observação inicial: "${taskObs.trim()}"`);
+      }
+
+      const historyLog = [{
+        user: userName,
+        timestamp: now,
+        dateStr: formattedNow,
+        action: "Criação do Registro",
+        changes: initialChanges
+      }];
+
       try {
         await addDoc(routinesCollection, {
           tab: targetTab,
@@ -674,7 +760,8 @@
           modifiedAt: formattedNow,
           timestamp: now,
           updatedTimestamp: now,
-          status: 'pendente'
+          status: 'pendente',
+          history: historyLog
         });
 
         document.getElementById('taskName').value = '';
@@ -691,7 +778,7 @@
       }
     };
 
-    // GUARDAR ALTERAÇÕES DO CHECKLIST E RESPONSÁVEL NO MODAL
+    // GUARDAR ALTERAÇÕES DO CHECKLIST E REGISTRAR DIFF NO HISTÓRICO
     window.saveChecklistEdit = async function() {
       if (!window.activeModalDocId) return;
 
@@ -708,16 +795,31 @@
 
       const updatedChecklist = {};
       const itemsList = window.CONFIG_CATEGORIAS[itemFind.tab] || [];
+      const changesDetected = [];
 
       itemsList.forEach((item, idx) => {
         const sel = document.getElementById(`modal_check_item_${idx}`);
         if (sel) {
-          updatedChecklist[item] = sel.value;
+          const newVal = sel.value;
+          const oldVal = (itemFind.checklist && itemFind.checklist[item]) ? itemFind.checklist[item] : 'PENDÊNCIA';
+          updatedChecklist[item] = newVal;
+
+          if (oldVal !== newVal) {
+            changesDetected.push(`Checklist [${item}]: "${oldVal}" ➔ "${newVal}"`);
+          }
         }
       });
 
-      const updatedObs = document.getElementById('modalTaskObs').value;
-      const updatedArea = document.getElementById('modalTaskArea').value;
+      const updatedObs = document.getElementById('modalTaskObs').value.trim() || '-';
+      const oldObs = (itemFind.obs || '-').trim();
+      if (oldObs !== updatedObs) {
+        changesDetected.push(`Observação alterada: "${oldObs}" ➔ "${updatedObs}"`);
+      }
+
+      const updatedArea = document.getElementById('modalTaskArea').value.trim() || itemFind.area;
+      if (itemFind.area !== updatedArea) {
+        changesDetected.push(`Responsável alterado: "${itemFind.area}" ➔ "${updatedArea}"`);
+      }
       
       // Validação do status de conclusão
       let temPendencia = false;
@@ -730,25 +832,43 @@
       } else {
         temPendencia = Object.values(updatedChecklist).some(val => val === 'PENDÊNCIA' || val === 'NOK');
       }
+
+      const newStatus = temPendencia ? 'pendente' : 'concluido';
+      if (itemFind.status !== newStatus) {
+        const oldStLabel = itemFind.status === 'concluido' ? 'Concluído' : 'Pendente';
+        const newStLabel = newStatus === 'concluido' ? 'Concluído' : 'Pendente';
+        changesDetected.push(`Status alterado automaticamente: "${oldStLabel}" ➔ "${newStLabel}"`);
+      }
       
       const userName = userSelect.options[userSelect.selectedIndex].text.trim();
-
       const now = Date.now();
       const formattedNow = window.formatDateTime(now);
+
+      const currentHistory = Array.isArray(itemFind.history) ? [...itemFind.history] : [];
+      if (changesDetected.length > 0) {
+        currentHistory.push({
+          user: userName,
+          timestamp: now,
+          dateStr: formattedNow,
+          action: "Edição de Registro",
+          changes: changesDetected
+        });
+      }
 
       try {
         await updateDoc(docRef, {
           checklist: updatedChecklist,
           obs: updatedObs,
-          area: updatedArea || itemFind.area,
-          status: temPendencia ? 'pendente' : 'concluido',
+          area: updatedArea,
+          status: newStatus,
           lastModifiedBy: userName,
           modifiedAt: formattedNow,
-          updatedTimestamp: now
+          updatedTimestamp: now,
+          history: currentHistory
         });
 
         closeEditModal();
-        renderCompletedModal(); // Atualiza modal de concluídos se estiver aberto
+        renderCompletedModal();
       } catch (err) {
         alert("Erro ao atualizar o checklist: " + err.message);
       }
@@ -762,18 +882,31 @@
         return;
       }
 
+      const itemFind = window.routines.find(r => r.id === id);
       const newStatus = currentStatus === 'pendente' ? 'concluido' : 'pendente';
       const docRef = doc(db, "rotinas", id);
       const now = Date.now();
       const formattedNow = window.formatDateTime(now);
-
       const userName = userSelect.options[userSelect.selectedIndex].text.trim();
+
+      const oldLabel = currentStatus === 'concluido' ? 'Concluído' : 'Pendente';
+      const newLabel = newStatus === 'concluido' ? 'Concluído' : 'Pendente';
+
+      const currentHistory = (itemFind && Array.isArray(itemFind.history)) ? [...itemFind.history] : [];
+      currentHistory.push({
+        user: userName,
+        timestamp: now,
+        dateStr: formattedNow,
+        action: newStatus === 'concluido' ? "Conclusão Manual" : "Reabertura Manual",
+        changes: [`Status alterado manualmente: "${oldLabel}" ➔ "${newLabel}"`]
+      });
 
       await updateDoc(docRef, { 
         status: newStatus,
         lastModifiedBy: userName,
         modifiedAt: formattedNow,
-        updatedTimestamp: now
+        updatedTimestamp: now,
+        history: currentHistory
       });
 
       renderCompletedModal();
@@ -840,12 +973,22 @@
 
     <!-- ÁREA DO DASHBOARD -->
     <div id="dashboardSection">
-      <!-- PAINEL DE METRICAS DE SLA E ATRASOS -->
+      <!-- PAINEL DE METRICAS DE SLA, DU E ANÁLISES -->
       <div class="sla-dashboard">
         <div class="card card-alert">
           <span class="card-title">⚠️ ITENS ATRASADOS (>24H PARADOS)</span>
           <span class="card-value" id="slaOverdueCount" style="color: #c53030;">0</span>
           <span class="card-subtitle">Entradas pendentes há mais de 1 dia útil</span>
+        </div>
+        <div class="card card-indigo card-clickable" onclick="jumpToPendenciesWithFilter('DU')" title="Clique para filtrar pendências de DU">
+          <span class="card-title">📄 PENDÊNCIAS DE DU <span>↗</span></span>
+          <span class="card-value" id="pendingDuCount" style="color: #4c51bf;">0</span>
+          <span class="card-subtitle">Lotes aguardando liberação de DU</span>
+        </div>
+        <div class="card card-amber card-clickable" onclick="jumpToPendenciesWithFilter('ANALISE')" title="Clique para filtrar pendências de Análises">
+          <span class="card-title">🔬 PENDÊNCIAS DE ANÁLISES / DOCS <span>↗</span></span>
+          <span class="card-value" id="pendingAnaliseCount" style="color: #b7791f;">0</span>
+          <span class="card-subtitle">Lotes com análises ou laudos pendentes</span>
         </div>
         <div class="card card-timer">
           <span class="card-title">🐢 MAIOR TEMPO PARADO COM PENDÊNCIA</span>
@@ -854,7 +997,7 @@
         </div>
       </div>
 
-      <!-- DASHBOARD DE VOLUMETRIA (COM CARD INTERATIVO DE CONCLUÍDOS) -->
+      <!-- DASHBOARD DE VOLUMETRIA -->
       <div class="dashboard-cards">
         <div class="card card-orange">
           <span class="card-title">TOTAL PENDÊNCIAS</span>
@@ -972,6 +1115,14 @@
     <div class="filter-card" id="filterCard" style="display: none;">
       <h4>🔎 Filtros de Consulta:</h4>
       <div class="filter-group">
+        <label for="filterPendencyType">Tipo de Pendência:</label>
+        <select id="filterPendencyType" onchange="renderRoutines()">
+          <option value="">Todas (DU e Análises)</option>
+          <option value="DU">📄 Apenas Pendência de DU</option>
+          <option value="ANALISE">🔬 Apenas Pendência de Análises/Docs</option>
+        </select>
+      </div>
+      <div class="filter-group">
         <label for="filterInspector">Inspetor / Responsável:</label>
         <select id="filterInspector" onchange="renderRoutines()">
           <option value="">Todos os Responsáveis</option>
@@ -992,7 +1143,7 @@
           <thead>
             <tr>
               <th>Categoria</th>
-              <th>Atividade / Material</th>
+              <th>Atividade / Material & Motivo</th>
               <th>Responsável</th>
               <th>NF / Prazo</th>
               <th>Checklist / Status</th>
@@ -1037,6 +1188,20 @@
             <!-- Renderizado via JS -->
           </tbody>
         </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE HISTÓRICO DE ALTERAÇÕES -->
+  <div id="historyModal" class="modal-overlay">
+    <div class="modal-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #edf2f7; padding-bottom: 10px;">
+        <h3 style="color: #553c9a;">📜 Histórico de Alterações</h3>
+        <button type="button" class="tab-btn" onclick="closeHistoryModal()">✖ Fechar</button>
+      </div>
+      <p id="historyModalTitle" style="margin-bottom: 12px; font-weight: bold; color: #2d3748;"></p>
+      <div id="historyTimelineContainer" class="history-timeline">
+        <!-- Gerado via JS -->
       </div>
     </div>
   </div>
@@ -1091,9 +1256,19 @@
   }
 
   function clearFilters() {
+    document.getElementById('filterPendencyType').value = '';
     document.getElementById('filterInspector').value = '';
     document.getElementById('filterInsumo').value = '';
     renderRoutines();
+  }
+
+  function jumpToPendenciesWithFilter(type) {
+    const pendingTabBtn = document.querySelector('.tab-all-pending');
+    if (pendingTabBtn) {
+      switchTab('Todas as Pendências', pendingTabBtn);
+      document.getElementById('filterPendencyType').value = type;
+      renderRoutines();
+    }
   }
 
   function renderChecklistForm(categoria) {
@@ -1167,6 +1342,55 @@
     }
   }
 
+  /* MODAL DE HISTÓRICO */
+  function openHistoryModal(id) {
+    const item = window.routines.find(r => r.id === id);
+    if (!item) return;
+
+    document.getElementById('historyModalTitle').innerText = `${item.title} (${item.tab}) — NF: ${item.nf || '-'}`;
+    const container = document.getElementById('historyTimelineContainer');
+
+    const historyArr = Array.isArray(item.history) ? [...item.history].reverse() : [];
+
+    if (historyArr.length === 0) {
+      const fallbackDate = item.createdAt || window.formatDateTime(item.timestamp);
+      const fallbackUser = item.createdBy || 'Não registrado';
+      container.innerHTML = `
+        <div class="history-entry">
+          <div class="history-header">
+            <span class="history-user">👤 ${fallbackUser} — Criação do Registro</span>
+            <span class="history-time">🕒 ${fallbackDate}</span>
+          </div>
+          <ul class="history-changes">
+            <li>Registro inicial salvo no sistema (sem edições posteriores registradas).</li>
+          </ul>
+        </div>
+      `;
+    } else {
+      container.innerHTML = historyArr.map(entry => {
+        const changesHtml = (entry.changes || []).map(ch => `<li>• ${ch}</li>`).join('');
+        return `
+          <div class="history-entry">
+            <div class="history-header">
+              <span class="history-user">👤 ${entry.user} — ${entry.action}</span>
+              <span class="history-time">🕒 ${entry.dateStr}</span>
+            </div>
+            <ul class="history-changes">
+              ${changesHtml || '<li>Alteração salva sem mudanças de campo.</li>'}
+            </ul>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('historyModal').style.display = 'flex';
+  }
+
+  function closeHistoryModal() {
+    document.getElementById('historyModal').style.display = 'none';
+  }
+
+  /* MODAL DE EDIÇÃO */
   function openEditModal(id) {
     const item = window.routines.find(r => r.id === id);
     if (!item) return;
@@ -1197,7 +1421,7 @@
 
       return `
         <div class="checklist-item" style="flex-direction: row; justify-content: space-between; align-items: center;">
-          <label style="font-size: 13px;">${checkName}:</label>
+          <label style="font-size: 13px; ${checkName === 'DU' ? 'color:#553c9a; font-weight:800;' : ''}">${checkName}:</label>
           <select id="modal_check_item_${idx}" style="width: 160px;">
             <option value="OK" ${currentVal === 'OK' ? 'selected' : ''}>OK</option>
             <option value="PENDÊNCIA" ${currentVal === 'PENDÊNCIA' ? 'selected' : ''}>PENDÊNCIA</option>
@@ -1215,7 +1439,7 @@
     document.getElementById('editModal').style.display = 'none';
   }
 
-  /* LÓGICA DO MODAL DE ITENS CONCLUÍDOS */
+  /* MODAL DE ITENS CONCLUÍDOS */
   function openCompletedModal() {
     renderCompletedModal();
     document.getElementById('completedModal').style.display = 'flex';
@@ -1252,7 +1476,6 @@
       }
 
       const createdAtStr = item.createdAt || window.formatDateTime(item.timestamp);
-      const modifiedAtStr = item.modifiedAt || createdAtStr;
       const lastUser = item.lastModifiedBy || item.createdBy;
 
       return `
@@ -1269,6 +1492,7 @@
           </td>
           <td>
             <button class="btn-action btn-edit" onclick="openEditModal('${item.id}')">✏️ Editar</button>
+            <button class="btn-action btn-history" onclick="openHistoryModal('${item.id}')">📜 Histórico</button>
             <button class="btn-action btn-reopen" onclick="toggleStatus('${item.id}', '${item.status}')">Reabrir</button>
             <button class="btn-action btn-delete" ${canDelete ? '' : 'disabled'} onclick="deleteRoutine('${item.id}')">Excluir</button>
           </td>
@@ -1344,6 +1568,18 @@
     document.getElementById('totalValidados').innerText = list.filter(r => r.status === 'concluido').length;
     document.getElementById('totalHoje').innerText = list.length;
 
+    // Contadores de DU vs Análises
+    let duCount = 0;
+    let analiseCount = 0;
+    pendingList.forEach(item => {
+      const cls = window.getPendencyClassification(item);
+      if (cls.hasDU) duCount++;
+      if (cls.hasAnalise) analiseCount++;
+    });
+
+    document.getElementById('pendingDuCount').innerText = duCount;
+    document.getElementById('pendingAnaliseCount').innerText = analiseCount;
+
     const overdueItems = pendingList.filter(r => (now - r.timestamp) > oneDayMs);
     document.getElementById('slaOverdueCount').innerText = overdueItems.length;
 
@@ -1391,17 +1627,24 @@
     const canDelete = select.value ? (select.options[select.selectedIndex].getAttribute('data-can-delete') === 'true') : false;
     const list = window.routines || [];
 
+    const pendencyTypeFilter = document.getElementById('filterPendencyType').value;
     const inspectorFilter = document.getElementById('filterInspector').value.toLowerCase();
     const insumoFilter = document.getElementById('filterInsumo').value.toLowerCase();
 
     let filtered = [];
 
     if (window.currentTab === 'Dashboard' || window.currentTab === 'Novo Lançamento') {
-      return; // Tabela não é exibida nessas abas
+      return;
     } else if (window.currentTab === 'Todas as Pendências') {
       filtered = list.filter(r => r.status === 'pendente');
     } else {
       filtered = list.filter(r => r.tab === window.currentTab);
+    }
+
+    if (pendencyTypeFilter === 'DU') {
+      filtered = filtered.filter(r => window.getPendencyClassification(r).hasDU);
+    } else if (pendencyTypeFilter === 'ANALISE') {
+      filtered = filtered.filter(r => window.getPendencyClassification(r).hasAnalise);
     }
 
     if (inspectorFilter) {
@@ -1425,6 +1668,17 @@
     const oneDayMs = 24 * 60 * 60 * 1000;
 
     listContainer.innerHTML = filtered.map(item => {
+      const cls = window.getPendencyClassification(item);
+      let bottleneckBadges = '';
+      if (item.status === 'pendente') {
+        if (cls.hasDU) {
+          bottleneckBadges += `<span class="badge-du">📄 PENDÊNCIA DE DU</span>`;
+        }
+        if (cls.hasAnalise) {
+          bottleneckBadges += `<span class="badge-analise">🔬 PENDÊNCIA DE ANÁLISES</span>`;
+        }
+      }
+
       let checklistChips = '';
       if (item.checklist && Object.keys(item.checklist).length > 0) {
         checklistChips = Object.entries(item.checklist).map(([k, v]) => {
@@ -1432,7 +1686,8 @@
           if (v === 'OK' || v === 'CONCLUÍDO') { bg = '#d4edda'; color = '#155724'; }
           if (v === 'EM ANDAMENTO') { bg = '#ebf8ff'; color = '#2b6cb0'; }
           if (v === 'NOK') { bg = '#f8d7da'; color = '#721c24'; }
-          return `<span class="item-chip" style="background:${bg}; color:${color};">${k}: ${v}</span>`;
+          const duClass = k === 'DU' ? 'du-highlight' : '';
+          return `<span class="item-chip ${duClass}" style="background:${bg}; color:${color};">${k}: ${v}</span>`;
         }).join(' ');
       }
 
@@ -1441,6 +1696,7 @@
       const lastUser = item.lastModifiedBy || item.createdBy;
       const timeAgo = window.getTimeAgo(item.timestamp);
       const isOverdue = item.status === 'pendente' && (now - item.timestamp) > oneDayMs;
+      const historyCount = Array.isArray(item.history) ? item.history.length : 1;
 
       let nfOrDeadline = item.nf;
       if (item.tab === 'Demandas do Supervisor' && item.deadline && item.deadline !== '-') {
@@ -1455,10 +1711,13 @@
       return `
         <tr>
           <td><span class="tab-tag">${item.tab}</span></td>
-          <td><strong>${item.title}</strong></td>
+          <td>
+            <strong>${item.title}</strong>
+            ${bottleneckBadges ? `<div class="bottleneck-tags">${bottleneckBadges}</div>` : ''}
+          </td>
           <td>${item.area}</td>
           <td>${nfOrDeadline}</td>
-          <td style="max-width: 230px;">${checklistChips || '-'}</td>
+          <td style="max-width: 240px;">${checklistChips || '-'}</td>
           <td>${item.obs}</td>
           <td>
             <div style="font-size:11px; color:#2b6cb0;"><strong>Cadastrado em:</strong> ${createdAtStr} (${item.createdBy})</div>
@@ -1473,6 +1732,7 @@
           </td>
           <td>
             <button class="btn-action btn-edit" onclick="openEditModal('${item.id}')">✏️ Editar</button>
+            <button class="btn-action btn-history" onclick="openHistoryModal('${item.id}')">📜 Histórico (${historyCount})</button>
             <button class="btn-action ${item.status === 'concluido' ? 'btn-reopen' : 'btn-done'}" onclick="toggleStatus('${item.id}', '${item.status}')">
               ${item.status === 'concluido' ? 'Reabrir' : 'Concluir'}
             </button>
