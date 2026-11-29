@@ -308,6 +308,8 @@
     .tab-btn.tab-demandas.active { background: #805ad5; color: #ffffff; }
     .tab-btn.tab-mp-nok { background: #fed7d7; color: #9b2c2c; }
     .tab-btn.tab-mp-nok.active { background: #e53e3e; color: #ffffff; }
+    .tab-btn.tab-global-history { background: #e2e8f0; color: #1a365d; border: 1px solid #cbd5e0; }
+    .tab-btn.tab-global-history.active { background: #1a365d; color: #ffffff; }
 
     /* CARDS DE FORMULÁRIO E TABELA */
     .form-card, .table-card {
@@ -488,6 +490,19 @@
       font-weight: bold;
     }
 
+    .action-tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .action-create { background-color: #c6f6d5; color: #22543d; }
+    .action-edit { background-color: #bee3f8; color: #2b6cb0; }
+    .action-status { background-color: #e9d8fd; color: #553c9a; }
+    .action-delete { background-color: #fed7d7; color: #9b2c2c; }
+
     .item-chip {
       display: inline-block;
       padding: 2px 6px;
@@ -611,8 +626,10 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const routinesCollection = collection(db, "rotinas");
+    const globalLogsCollection = collection(db, "historico_geral");
 
     window.routines = [];
+    window.globalLogs = [];
     window.currentTab = 'Dashboard';
     window.activeModalDocId = null;
 
@@ -657,7 +674,7 @@
       return { hasDU, hasAnalise };
     };
 
-    // ESCUTA EM TEMPO REAL
+    // ESCUTA EM TEMPO REAL DAS ROTINAS
     onSnapshot(routinesCollection, (snapshot) => {
       window.routines = snapshot.docs.map(doc => ({
         id: doc.id,
@@ -669,6 +686,20 @@
       populateInspectorFilterOptions();
       updateDashboard();
       renderRoutines();
+      if (window.currentTab === 'Histórico Geral') {
+        renderGlobalHistory();
+      }
+    });
+
+    // ESCUTA EM TEMPO REAL DO LOG GLOBAL (INCLUI EXCLUSÕES)
+    onSnapshot(globalLogsCollection, (snapshot) => {
+      window.globalLogs = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+      if (window.currentTab === 'Histórico Geral') {
+        renderGlobalHistory();
+      }
     });
 
     // FORMATAR DATA EM DD/MM/AA HH:MM
@@ -927,7 +958,25 @@
         return;
       }
 
+      const itemFind = window.routines.find(r => r.id === id);
       if (confirm("Tem certeza que deseja apagar este registro do banco online?")) {
+        const userName = select.options[select.selectedIndex].text.trim();
+        const now = Date.now();
+        const formattedNow = window.formatDateTime(now);
+
+        if (itemFind) {
+          await addDoc(globalLogsCollection, {
+            user: userName,
+            timestamp: now,
+            dateStr: formattedNow,
+            action: "Exclusão de Registro",
+            itemTitle: itemFind.title,
+            itemTab: itemFind.tab,
+            itemNf: itemFind.nf || '-',
+            changes: [`Registro "${itemFind.title}" (${itemFind.tab} - NF: ${itemFind.nf || '-'}) foi excluído do sistema.`]
+          });
+        }
+
         const docRef = doc(db, "rotinas", id);
         await deleteDoc(docRef);
         renderCompletedModal();
@@ -969,6 +1018,7 @@
       <button class="tab-btn tab-all-pending" onclick="switchTab('Todas as Pendências', this)">📋 Pendências Ativas</button>
       <button class="tab-btn tab-demandas" onclick="switchTab('Demandas do Supervisor', this)">🎯 Demandas do Supervisor</button>
       <button class="tab-btn tab-mp-nok" onclick="switchTab('MP Não Conforme', this)">🚨 MP Não Conforme</button>
+      <button class="tab-btn tab-global-history" onclick="switchTab('Histórico Geral', this)">📜 Histórico Geral</button>
     </div>
 
     <!-- ÁREA DO DASHBOARD -->
@@ -1111,7 +1161,7 @@
       </form>
     </div>
 
-    <!-- SEÇÃO DE FILTROS DE BUSCA -->
+    <!-- SEÇÃO DE FILTROS DE BUSCA (TABELAS DE PENDÊNCIAS) -->
     <div class="filter-card" id="filterCard" style="display: none;">
       <h4>🔎 Filtros de Consulta:</h4>
       <div class="filter-group">
@@ -1160,6 +1210,63 @@
       </div>
     </div>
 
+    <!-- SEÇÃO EXCLUSIVA DE HISTÓRICO GERAL DE ATIVIDADES -->
+    <div id="globalHistorySection" style="display: none;">
+      <div class="filter-card">
+        <h4>🔎 Filtrar Atividades:</h4>
+        <div class="filter-group">
+          <label for="filterHistoryUser">Usuário que Executou:</label>
+          <select id="filterHistoryUser" onchange="renderGlobalHistory()">
+            <option value="">Todos os Usuários</option>
+            <option value="Dimas">Dimas</option>
+            <option value="Cledison">Cledison</option>
+            <option value="Shaienne">Shaienne</option>
+            <option value="Raimundo">Raimundo</option>
+            <option value="Marciane">Marciane</option>
+            <option value="Paulo">Paulo</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filterHistoryAction">Tipo de Ação:</label>
+          <select id="filterHistoryAction" onchange="renderGlobalHistory()">
+            <option value="">Todas as Ações</option>
+            <option value="Criação">Criação de Registro</option>
+            <option value="Edição">Edição de Checklist / Dados</option>
+            <option value="Conclusão">Conclusão / Reabertura</option>
+            <option value="Exclusão">Exclusão</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filterHistorySearch">Material / NF / Detalhe:</label>
+          <input type="text" id="filterHistorySearch" placeholder="Ex: Rótulo, 72484, DU..." oninput="renderGlobalHistory()">
+        </div>
+        <button class="btn-clear-filter" onclick="clearHistoryFilters()">🧹 Limpar Filtros</button>
+      </div>
+
+      <div class="table-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <h3>📜 Linha do Tempo Completa de Atividades no Laboratório</h3>
+          <span id="globalHistoryCount" style="font-size: 13px; font-weight: bold; color: #4a5568;">0 registros</span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 140px;">Data e Hora</th>
+                <th style="width: 130px;">Usuário</th>
+                <th style="width: 160px;">Ação</th>
+                <th style="width: 240px;">Material / Categoria / NF</th>
+                <th>O que foi alterado / detalhamento</th>
+              </tr>
+            </thead>
+            <tbody id="globalHistoryBody">
+              <!-- Renderizado via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <!-- MODAL DE LISTAGEM DOS ITENS CONCLUÍDOS -->
@@ -1192,11 +1299,11 @@
     </div>
   </div>
 
-  <!-- MODAL DE HISTÓRICO DE ALTERAÇÕES -->
+  <!-- MODAL DE HISTÓRICO DE ALTERAÇÕES (INDIVIDUAL) -->
   <div id="historyModal" class="modal-overlay">
     <div class="modal-content">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #edf2f7; padding-bottom: 10px;">
-        <h3 style="color: #553c9a;">📜 Histórico de Alterações</h3>
+        <h3 style="color: #553c9a;">📜 Histórico de Alterações do Lote</h3>
         <button type="button" class="tab-btn" onclick="closeHistoryModal()">✖ Fechar</button>
       </div>
       <p id="historyModalTitle" style="margin-bottom: 12px; font-weight: bold; color: #2d3748;"></p>
@@ -1260,6 +1367,13 @@
     document.getElementById('filterInspector').value = '';
     document.getElementById('filterInsumo').value = '';
     renderRoutines();
+  }
+
+  function clearHistoryFilters() {
+    document.getElementById('filterHistoryUser').value = '';
+    document.getElementById('filterHistoryAction').value = '';
+    document.getElementById('filterHistorySearch').value = '';
+    renderGlobalHistory();
   }
 
   function jumpToPendenciesWithFilter(type) {
@@ -1342,7 +1456,121 @@
     }
   }
 
-  /* MODAL DE HISTÓRICO */
+  /* RENDERIZAÇÃO DO HISTÓRICO GERAL CONSOLIDADO */
+  function renderGlobalHistory() {
+    const tbody = document.getElementById('globalHistoryBody');
+    const countLabel = document.getElementById('globalHistoryCount');
+    if (!tbody) return;
+
+    const allEvents = [];
+
+    // 1. Extrai todos os eventos de cada rotina existente
+    (window.routines || []).forEach(item => {
+      if (Array.isArray(item.history) && item.history.length > 0) {
+        item.history.forEach(entry => {
+          allEvents.push({
+            user: entry.user || item.createdBy || 'Não registrado',
+            timestamp: entry.timestamp || item.timestamp || 0,
+            dateStr: entry.dateStr || window.formatDateTime(entry.timestamp || item.timestamp),
+            action: entry.action || 'Alteração',
+            itemTitle: item.title,
+            itemTab: item.tab,
+            itemNf: item.nf || '-',
+            changes: entry.changes || [],
+            itemId: item.id
+          });
+        });
+      } else {
+        // Fallback para registros antigos sem array de history
+        allEvents.push({
+          user: item.createdBy || 'Não registrado',
+          timestamp: item.timestamp || 0,
+          dateStr: item.createdAt || window.formatDateTime(item.timestamp),
+          action: 'Criação do Registro',
+          itemTitle: item.title,
+          itemTab: item.tab,
+          itemNf: item.nf || '-',
+          changes: [`Registro criado na categoria "${item.tab}" (Responsável: ${item.area})`],
+          itemId: item.id
+        });
+      }
+    });
+
+    // 2. Adiciona eventos globais (como exclusões)
+    (window.globalLogs || []).forEach(log => {
+      allEvents.push({
+        user: log.user || 'Não registrado',
+        timestamp: log.timestamp || 0,
+        dateStr: log.dateStr || window.formatDateTime(log.timestamp),
+        action: log.action || 'Exclusão de Registro',
+        itemTitle: log.itemTitle || '-',
+        itemTab: log.itemTab || '-',
+        itemNf: log.itemNf || '-',
+        changes: log.changes || [],
+        itemId: null
+      });
+    });
+
+    // Ordena do mais recente para o mais antigo
+    allEvents.sort((a, b) => b.timestamp - a.timestamp);
+
+    // Filtros
+    const userFilter = document.getElementById('filterHistoryUser').value.toLowerCase();
+    const actionFilter = document.getElementById('filterHistoryAction').value.toLowerCase();
+    const searchFilter = document.getElementById('filterHistorySearch').value.toLowerCase();
+
+    const filteredEvents = allEvents.filter(ev => {
+      if (userFilter && (!ev.user || !ev.user.toLowerCase().includes(userFilter))) return false;
+      if (actionFilter) {
+        const actLower = (ev.action || '').toLowerCase();
+        if (actionFilter === 'conclusão' && !actLower.includes('conclusão') && !actLower.includes('reabertura')) return false;
+        if (actionFilter !== 'conclusão' && !actLower.includes(actionFilter)) return false;
+      }
+      if (searchFilter) {
+        const matchTitle = (ev.itemTitle || '').toLowerCase().includes(searchFilter);
+        const matchNf = (ev.itemNf || '').toLowerCase().includes(searchFilter);
+        const matchTab = (ev.itemTab || '').toLowerCase().includes(searchFilter);
+        const matchChanges = (ev.changes || []).some(c => c.toLowerCase().includes(searchFilter));
+        if (!matchTitle && !matchNf && !matchTab && !matchChanges) return false;
+      }
+      return true;
+    });
+
+    countLabel.innerText = `${filteredEvents.length} ${filteredEvents.length === 1 ? 'atividade registrada' : 'atividades registradas'}`;
+
+    if (filteredEvents.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #888;">Nenhuma atividade encontrada para os filtros selecionados.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filteredEvents.map(ev => {
+      let badgeClass = 'action-edit';
+      if (ev.action.includes('Criação')) badgeClass = 'action-create';
+      else if (ev.action.includes('Conclusão') || ev.action.includes('Reabertura')) badgeClass = 'action-status';
+      else if (ev.action.includes('Exclusão')) badgeClass = 'action-delete';
+
+      const changesListHtml = (ev.changes && ev.changes.length > 0)
+        ? `<ul style="margin: 0; padding-left: 16px; color: #2d3748;">${ev.changes.map(c => `<li style="margin-bottom: 2px;">${c}</li>`).join('')}</ul>`
+        : '<span style="color: #888;">Sem detalhes adicionais</span>';
+
+      return `
+        <tr>
+          <td style="font-weight: 600; color: #4a5568; white-space: nowrap;">🕒 ${ev.dateStr}</td>
+          <td><strong>👤 ${ev.user}</strong></td>
+          <td><span class="action-tag ${badgeClass}">${ev.action}</span></td>
+          <td>
+            <div style="font-weight: bold; color: #1a365d;">${ev.itemTitle}</div>
+            <div style="font-size: 11px; color: #718096; margin-top: 2px;">
+              <span class="tab-tag">${ev.itemTab}</span> • NF: <strong>${ev.itemNf}</strong>
+            </div>
+          </td>
+          <td>${changesListHtml}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  /* MODAL DE HISTÓRICO INDIVIDUAL */
   function openHistoryModal(id) {
     const item = window.routines.find(r => r.id === id);
     if (!item) return;
@@ -1527,22 +1755,24 @@
     const formContainer = document.getElementById('formContainer');
     const filterCard = document.getElementById('filterCard');
     const tableCard = document.getElementById('tableCard');
+    const globalHistorySection = document.getElementById('globalHistorySection');
     const tableTitle = document.getElementById('tableTitle');
+
+    dashboardSection.style.display = 'none';
+    formContainer.style.display = 'none';
+    filterCard.style.display = 'none';
+    tableCard.style.display = 'none';
+    globalHistorySection.style.display = 'none';
 
     if (tabName === 'Dashboard') {
       dashboardSection.style.display = 'block';
-      formContainer.style.display = 'none';
-      filterCard.style.display = 'none';
-      tableCard.style.display = 'none';
     } else if (tabName === 'Novo Lançamento') {
-      dashboardSection.style.display = 'none';
       formContainer.style.display = 'block';
-      filterCard.style.display = 'none';
-      tableCard.style.display = 'none';
       onCategoryChange();
+    } else if (tabName === 'Histórico Geral') {
+      globalHistorySection.style.display = 'block';
+      renderGlobalHistory();
     } else {
-      dashboardSection.style.display = 'none';
-      formContainer.style.display = 'none';
       filterCard.style.display = 'flex';
       tableCard.style.display = 'block';
 
@@ -1551,9 +1781,8 @@
       } else {
         tableTitle.innerText = `Registros de ${tabName}`;
       }
+      renderRoutines();
     }
-
-    renderRoutines();
   }
 
   function updateDashboard() {
@@ -1568,7 +1797,6 @@
     document.getElementById('totalValidados').innerText = list.filter(r => r.status === 'concluido').length;
     document.getElementById('totalHoje').innerText = list.length;
 
-    // Contadores de DU vs Análises
     let duCount = 0;
     let analiseCount = 0;
     pendingList.forEach(item => {
@@ -1595,7 +1823,6 @@
       document.getElementById('oldestPendingItem').innerText = "Nenhum item travado";
     }
 
-    // ATUALIZAÇÃO DO INDICADOR DE INSUMOS PENDENTES
     const rotulosPending = pendingList.filter(r => r.tab === 'Rótulos').length;
     const preformasPending = pendingList.filter(r => r.tab === 'Pré-formas').length;
     const matAuxPending = pendingList.filter(r => r.tab === 'Material Auxiliar').length;
@@ -1633,7 +1860,7 @@
 
     let filtered = [];
 
-    if (window.currentTab === 'Dashboard' || window.currentTab === 'Novo Lançamento') {
+    if (window.currentTab === 'Dashboard' || window.currentTab === 'Novo Lançamento' || window.currentTab === 'Histórico Geral') {
       return;
     } else if (window.currentTab === 'Todas as Pendências') {
       filtered = list.filter(r => r.status === 'pendente');
