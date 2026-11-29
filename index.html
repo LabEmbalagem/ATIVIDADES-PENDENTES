@@ -659,6 +659,47 @@
       ]
     };
 
+    // CONSTRÓI A LISTA COMPLETA DE EVENTOS DE UM ITEM (INCLUINDO LEGADOS)
+    window.getItemHistoryEntries = function(item) {
+      const createdAtStr = item.createdAt || window.formatDateTime(item.timestamp);
+      const createdByStr = item.createdBy || 'Não registrado';
+      const baseCreation = {
+        user: createdByStr,
+        timestamp: item.timestamp || 0,
+        dateStr: createdAtStr,
+        action: "Criação do Registro",
+        changes: [`Registro criado na categoria "${item.tab}" (Responsável: ${item.area || '-'})`]
+      };
+
+      const entries = [];
+      if (Array.isArray(item.history) && item.history.length > 0) {
+        entries.push(...item.history);
+      } else {
+        entries.push(baseCreation);
+      }
+
+      // Garante que a última edição registrada nos campos modifiedAt / lastModifiedBy apareça mesmo em itens antigos
+      if (item.lastModifiedBy && item.modifiedAt) {
+        const alreadyLogged = entries.some(e =>
+          e.user === item.lastModifiedBy && e.dateStr === item.modifiedAt
+        );
+        const isSameAsCreation =
+          item.lastModifiedBy === createdByStr && item.modifiedAt === createdAtStr;
+
+        if (!alreadyLogged && !isSameAsCreation) {
+          entries.push({
+            user: item.lastModifiedBy,
+            timestamp: item.updatedTimestamp || item.timestamp || Date.now(),
+            dateStr: item.modifiedAt,
+            action: "Edição de Registro",
+            changes: [`Atualização registrada por ${item.lastModifiedBy} em ${item.modifiedAt}.`]
+          });
+        }
+      }
+
+      return entries;
+    };
+
     // IDENTIFICAR PENDÊNCIA DE DU vs PENDÊNCIA DE ANÁLISES
     window.getPendencyClassification = function(item) {
       if (item.status === 'concluido' || !item.checklist) {
@@ -875,16 +916,18 @@
       const now = Date.now();
       const formattedNow = window.formatDateTime(now);
 
-      const currentHistory = Array.isArray(itemFind.history) ? [...itemFind.history] : [];
-      if (changesDetected.length > 0) {
-        currentHistory.push({
-          user: userName,
-          timestamp: now,
-          dateStr: formattedNow,
-          action: "Edição de Registro",
-          changes: changesDetected
-        });
+      const currentHistory = window.getItemHistoryEntries(itemFind);
+      if (changesDetected.length === 0) {
+        changesDetected.push("Registro conferido e salvo (sem alteração de valores nos campos).");
       }
+
+      currentHistory.push({
+        user: userName,
+        timestamp: now,
+        dateStr: formattedNow,
+        action: "Edição de Registro",
+        changes: changesDetected
+      });
 
       try {
         await updateDoc(docRef, {
@@ -923,7 +966,7 @@
       const oldLabel = currentStatus === 'concluido' ? 'Concluído' : 'Pendente';
       const newLabel = newStatus === 'concluido' ? 'Concluído' : 'Pendente';
 
-      const currentHistory = (itemFind && Array.isArray(itemFind.history)) ? [...itemFind.history] : [];
+      const currentHistory = itemFind ? window.getItemHistoryEntries(itemFind) : [];
       currentHistory.push({
         user: userName,
         timestamp: now,
@@ -1464,39 +1507,23 @@
 
     const allEvents = [];
 
-    // 1. Extrai todos os eventos de cada rotina existente
     (window.routines || []).forEach(item => {
-      if (Array.isArray(item.history) && item.history.length > 0) {
-        item.history.forEach(entry => {
-          allEvents.push({
-            user: entry.user || item.createdBy || 'Não registrado',
-            timestamp: entry.timestamp || item.timestamp || 0,
-            dateStr: entry.dateStr || window.formatDateTime(entry.timestamp || item.timestamp),
-            action: entry.action || 'Alteração',
-            itemTitle: item.title,
-            itemTab: item.tab,
-            itemNf: item.nf || '-',
-            changes: entry.changes || [],
-            itemId: item.id
-          });
-        });
-      } else {
-        // Fallback para registros antigos sem array de history
+      const entries = window.getItemHistoryEntries(item);
+      entries.forEach(entry => {
         allEvents.push({
-          user: item.createdBy || 'Não registrado',
-          timestamp: item.timestamp || 0,
-          dateStr: item.createdAt || window.formatDateTime(item.timestamp),
-          action: 'Criação do Registro',
+          user: entry.user || item.createdBy || 'Não registrado',
+          timestamp: entry.timestamp || item.timestamp || 0,
+          dateStr: entry.dateStr || window.formatDateTime(entry.timestamp || item.timestamp),
+          action: entry.action || 'Alteração',
           itemTitle: item.title,
           itemTab: item.tab,
           itemNf: item.nf || '-',
-          changes: [`Registro criado na categoria "${item.tab}" (Responsável: ${item.area})`],
+          changes: entry.changes || [],
           itemId: item.id
         });
-      }
+      });
     });
 
-    // 2. Adiciona eventos globais (como exclusões)
     (window.globalLogs || []).forEach(log => {
       allEvents.push({
         user: log.user || 'Não registrado',
@@ -1511,10 +1538,8 @@
       });
     });
 
-    // Ordena do mais recente para o mais antigo
     allEvents.sort((a, b) => b.timestamp - a.timestamp);
 
-    // Filtros
     const userFilter = document.getElementById('filterHistoryUser').value.toLowerCase();
     const actionFilter = document.getElementById('filterHistoryAction').value.toLowerCase();
     const searchFilter = document.getElementById('filterHistorySearch').value.toLowerCase();
@@ -1578,38 +1603,22 @@
     document.getElementById('historyModalTitle').innerText = `${item.title} (${item.tab}) — NF: ${item.nf || '-'}`;
     const container = document.getElementById('historyTimelineContainer');
 
-    const historyArr = Array.isArray(item.history) ? [...item.history].reverse() : [];
+    const historyArr = [...window.getItemHistoryEntries(item)].reverse();
 
-    if (historyArr.length === 0) {
-      const fallbackDate = item.createdAt || window.formatDateTime(item.timestamp);
-      const fallbackUser = item.createdBy || 'Não registrado';
-      container.innerHTML = `
+    container.innerHTML = historyArr.map(entry => {
+      const changesHtml = (entry.changes || []).map(ch => `<li>• ${ch}</li>`).join('');
+      return `
         <div class="history-entry">
           <div class="history-header">
-            <span class="history-user">👤 ${fallbackUser} — Criação do Registro</span>
-            <span class="history-time">🕒 ${fallbackDate}</span>
+            <span class="history-user">👤 ${entry.user} — ${entry.action}</span>
+            <span class="history-time">🕒 ${entry.dateStr}</span>
           </div>
           <ul class="history-changes">
-            <li>Registro inicial salvo no sistema (sem edições posteriores registradas).</li>
+            ${changesHtml || '<li>Alteração salva sem mudanças de campo.</li>'}
           </ul>
         </div>
       `;
-    } else {
-      container.innerHTML = historyArr.map(entry => {
-        const changesHtml = (entry.changes || []).map(ch => `<li>• ${ch}</li>`).join('');
-        return `
-          <div class="history-entry">
-            <div class="history-header">
-              <span class="history-user">👤 ${entry.user} — ${entry.action}</span>
-              <span class="history-time">🕒 ${entry.dateStr}</span>
-            </div>
-            <ul class="history-changes">
-              ${changesHtml || '<li>Alteração salva sem mudanças de campo.</li>'}
-            </ul>
-          </div>
-        `;
-      }).join('');
-    }
+    }).join('');
 
     document.getElementById('historyModal').style.display = 'flex';
   }
@@ -1705,6 +1714,7 @@
 
       const createdAtStr = item.createdAt || window.formatDateTime(item.timestamp);
       const lastUser = item.lastModifiedBy || item.createdBy;
+      const historyCount = window.getItemHistoryEntries(item).length;
 
       return `
         <tr>
@@ -1720,7 +1730,7 @@
           </td>
           <td>
             <button class="btn-action btn-edit" onclick="openEditModal('${item.id}')">✏️ Editar</button>
-            <button class="btn-action btn-history" onclick="openHistoryModal('${item.id}')">📜 Histórico</button>
+            <button class="btn-action btn-history" onclick="openHistoryModal('${item.id}')">📜 Histórico (${historyCount})</button>
             <button class="btn-action btn-reopen" onclick="toggleStatus('${item.id}', '${item.status}')">Reabrir</button>
             <button class="btn-action btn-delete" ${canDelete ? '' : 'disabled'} onclick="deleteRoutine('${item.id}')">Excluir</button>
           </td>
@@ -1923,7 +1933,7 @@
       const lastUser = item.lastModifiedBy || item.createdBy;
       const timeAgo = window.getTimeAgo(item.timestamp);
       const isOverdue = item.status === 'pendente' && (now - item.timestamp) > oneDayMs;
-      const historyCount = Array.isArray(item.history) ? item.history.length : 1;
+      const historyCount = window.getItemHistoryEntries(item).length;
 
       let nfOrDeadline = item.nf;
       if (item.tab === 'Demandas do Supervisor' && item.deadline && item.deadline !== '-') {
